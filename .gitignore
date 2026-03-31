@@ -1,0 +1,13 @@
+# Visual Studio and build files
+.vs/
+*.user
+*.suo
+*.cache
+*.log
+bin/
+obj/
+*.dbmdl
+
+.dotnet/
+build-verify/
+buildcheck/
