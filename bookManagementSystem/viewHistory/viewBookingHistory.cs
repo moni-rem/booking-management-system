@@ -10,13 +10,12 @@ namespace viewHistory
     public class viewBookingHistory
     {
         private readonly string connectionString = db.ConnectionString;
-
         public void DisplayBookingHistory()
         {
             Console.ForegroundColor = ConsoleColor.Cyan;
             Console.WriteLine("================ View Booking History ================");
             Console.ResetColor();
-
+            
             try
             {
                 List<string[]> returnedRows = new List<string[]>();

@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Data;
 using System.Data.SqlClient;
 using bookManagementSystem.config;
+using viewHistory;
 namespace bookManagementSystem.book
 {
     public class BookService
@@ -54,9 +55,7 @@ namespace bookManagementSystem.book
                     Console.WriteLine(result is int newBookId
                         ? $"Book added successfully. New book ID: {newBookId}"
                         : "Book added successfully.");
-                }
-
-                
+                }               
             } */
 
            try
@@ -92,6 +91,7 @@ namespace bookManagementSystem.book
 
         public void RemoveBook()
         {
+            GetAllBooks();
             Console.WriteLine("Enter book ID to remove:");
             if (!int.TryParse(Console.ReadLine(), out int bookId))
             {
@@ -184,6 +184,7 @@ namespace bookManagementSystem.book
 
         public void UpdateBook()
         {
+            GetAllBooks();
             Console.WriteLine("Update Book Information:");
             Console.WriteLine("Press Enter to keep the current value and move to the next field.");
             Console.WriteLine("Enter book ID to update:");
@@ -328,7 +329,7 @@ namespace bookManagementSystem.book
 
                 if (rows.Count == 0)
                 {
-                    Console.WriteLine("No books found.");
+                    WriteCentered("No books found.");
                     Pause();
                     return;
                 }
@@ -359,10 +360,10 @@ namespace bookManagementSystem.book
 
                 Console.ForegroundColor = ConsoleColor.Cyan;
                 Console.WriteLine();
-                Console.WriteLine("BOOK DIRECTORY");
+                WriteCentered("BOOK DIRECTORY");
                 Console.ResetColor();
 
-                Console.WriteLine(border);
+                WriteCentered(border);
                 Console.ForegroundColor = ConsoleColor.Yellow;
                 string[] headerCells = new string[headers.Length];
                 for (int i = 0; i < headers.Length; i++)
@@ -370,9 +371,9 @@ namespace bookManagementSystem.book
                     headerCells[i] = headers[i].PadRight(widths[i]);
                 }
 
-                Console.WriteLine("| " + string.Join(" | ", headerCells) + " |");
+                WriteCentered("| " + string.Join(" | ", headerCells) + " |");
                 Console.ResetColor();
-                Console.WriteLine(border);
+                WriteCentered(border);
 
                 foreach (string[] row in rows)
                 {
@@ -382,10 +383,10 @@ namespace bookManagementSystem.book
                         paddedRow[i] = row[i].PadRight(widths[i]);
                     }
 
-                    Console.WriteLine("| " + string.Join(" | ", paddedRow) + " |");
+                    WriteCentered("| " + string.Join(" | ", paddedRow) + " |");
                 }
 
-                Console.WriteLine(border);
+                WriteCentered(border);
                 }
                 catch (SqlException ex)
                 {
@@ -404,17 +405,8 @@ namespace bookManagementSystem.book
         {
             while (true)
             {
-                void WriteCentered(string text)
-{
-                int windowWidth = Console.WindowWidth;
-                int textLength = text.Length;
-                int leftPadding = (windowWidth - textLength) / 2;
-
-                Console.SetCursorPosition(Math.Max(leftPadding, 0), Console.CursorTop);
-                Console.WriteLine(text);
-}
               // Usage
-                SafeClearConsole();
+               /* SafeClearConsole();
 
                 Console.ForegroundColor = ConsoleColor.DarkGreen;
                 WriteCentered("=============== Book Management ===============");
@@ -429,7 +421,23 @@ namespace bookManagementSystem.book
                 WriteCentered("0. Back to Main Menu");
 
                 Console.WriteLine();
-                WriteCentered("Enter your choice: ");
+                WriteCentered("Enter your choice: "); */
+
+                SafeClearConsole();
+                Console.ForegroundColor = ConsoleColor.DarkBlue;
+                Console.WriteLine("\n\n\n\n\n");
+                WriteCentered("|=============Member Management===============|\n\n");
+                Console.ResetColor();
+                WriteCentered("|          1. Add Member                      |\n");
+                WriteCentered("|          2. Update Member                   |\n");
+                WriteCentered("|          3. Remove Member                   |\n");
+                WriteCentered("|          4. View Members                    |\n");
+                WriteCentered("|          0. Back to Main Menu               |\n");
+                WriteCentered("|          Enter your choice:                 |\n");
+                Console.WriteLine();
+                Console.ForegroundColor = ConsoleColor.DarkBlue;
+                WriteCentered(" |=============================================|\n\n");
+                Console.ResetColor();
                 
                 if (!int.TryParse(Console.ReadLine(), out int bookOption))
                 {
@@ -471,21 +479,26 @@ namespace bookManagementSystem.book
             Console.ReadLine();
         }
     
-
         private static void SafeClearConsole()
+        {
+            try
             {
-                try
+                if (!Console.IsOutputRedirected)
                 {
-                    if (!Console.IsOutputRedirected)
-                    {
-                        Console.Clear();
-                    }
+                    Console.Clear();
                 }
-                catch (IOException)
-                {
-                    // Ignore console-clear failures in redirected or unsupported terminals.
-                }
-         
-               }
-           }
+            }
+            catch (IOException)
+            {
+            }
+        }
+
+        public static void WriteCentered(string text)
+        {
+            int windowWidth = Console.WindowWidth;
+            int textLength = text.Length;
+            int spaces = Math.Max(0, (windowWidth - textLength) / 2);
+            Console.WriteLine(new string(' ', spaces) + text);
+        }
+    }
 }

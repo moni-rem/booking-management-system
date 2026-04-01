@@ -13,16 +13,60 @@ namespace bookManagementSystem.members
     {    
         string connectionString = db.ConnectionString;
         List<member> members = new List<member>();
+
         //add member
         public void AddMember()
         {
             Console.ForegroundColor = ConsoleColor.Cyan;
             WriteCentered("===================================");
+            WriteCentered("Type number 0 to return to menu.");
+            WriteCentered("===================================");
             Console.ResetColor();
-            string name = ReadRequiredCenteredInput("Enter member name:", "Name is required.");
-            string phonenumber = ReadRequiredCenteredInput("Enter member phone number:", "Phone number is required.");
+            
+            string name;
+            while (true)
+            {
+                name = ReadRequiredCenteredInput("Enter member name:", "Name is required.");
+                if (name == "0") { WriteCentered("Operation cancelled."); Pause(); return; }
+
+                if (name.All(c => char.IsLetter(c) || char.IsWhiteSpace(c)))
+                {
+                    break;
+                }
+                else
+                {
+                    Console.ForegroundColor = ConsoleColor.Red;
+                    WriteCentered("Name must contain letters only (no numbers or symbols).");
+                    Console.ResetColor();
+                }
+            };
+            if (name == "0") { WriteCentered("Operation cancelled."); Pause(); return; }
+            
+            // string phonenumber = ReadRequiredCenteredInput("Enter member phone number:", "Phone number is required.");
+            string phonenumber;
+            while (true)
+            {
+                phonenumber = ReadRequiredCenteredInput("Enter member phone number:", "Phone number is required.");
+                if (phonenumber == "0") { WriteCentered("Operation cancelled."); Pause(); return; }
+
+                string digitsOnly = new string(phonenumber.Where(char.IsDigit).ToArray());
+
+                if (digitsOnly.Length <= 8)
+                {
+                    break; 
+                }
+                else
+                {
+                    Console.ForegroundColor = ConsoleColor.Red;
+                    WriteCentered("Phone number must be less than 8 digits.");
+                    Console.ResetColor();
+                }
+            }
             DateTime borrowdate = ReadCenteredDate("Enter borrow date (yyyy-MM-dd):");
+            if (borrowdate == DateTime.MinValue) { WriteCentered("Operation cancelled."); Pause(); return; }
+            
             int bookid = ReadCenteredInt("Enter book ID:", "Invalid book ID!");
+            if (bookid == 0) { WriteCentered("Operation cancelled."); Pause(); return; }
             try
             {
                 using (SqlConnection connection = new SqlConnection(connectionString))
@@ -69,15 +113,19 @@ namespace bookManagementSystem.members
         //update member
         public void UpdateMember()
         {
-            WriteCentered("Update Member Information:");
-            WriteCentered("Press Enter to keep the current value and move to the next field.");
-            Console.WriteLine("Enter member ID to update:");
+             
+          
+            ViewMembers();
+            WriteCentered("Update Member Information:\n");
+            WriteCentered("Press Enter to keep the current value and move to the next field.....");
+            Console.WriteLine("Enter member ID to update (or 0 to cancel):");
             if (!int.TryParse(Console.ReadLine(), out int memberId))
             {
                 Console.WriteLine("Invalid member ID.");
                 Pause();
                 return;
             }
+            if (memberId == 0) return;
 
             try
             {
@@ -273,12 +321,15 @@ namespace bookManagementSystem.members
         // delete member
         public void RemoveMember()
         {
+            
+            ViewMembers();
             int memberid;
-            Console.WriteLine("Enter member ID to remove:");
+            Console.WriteLine("Enter member ID to remove (or 0 to cancel):");
             while (!int.TryParse(Console.ReadLine(), out memberid))
             {
-                Console.WriteLine("Invalid input. Please enter a valid member ID:");
+                Console.WriteLine("Invalid input. Please enter a valid member ID (or 0 to cancel):");
             }
+            if (memberid == 0) return;
 
             try
             {
@@ -371,7 +422,8 @@ namespace bookManagementSystem.members
                                     DateTime returnDate = Convert.ToDateTime(reader["ReturnBookDate"]);
                                     returnDateText = returnDate.ToString("yyyy-MM-dd");
 
-                                    if (borrowDate != DateTime.MinValue && (returnDate - borrowDate).TotalDays > 14)
+                                    // borrowing maximun 30 days, after that it's late return
+                                    if (borrowDate != DateTime.MinValue && (returnDate - borrowDate).TotalDays >= 30)
                                     {
                                         status = "Return Late";
                                     }
@@ -384,7 +436,7 @@ namespace bookManagementSystem.members
                                 {
                                     if (borrowDate != DateTime.MinValue)
                                     {
-                                        if ((DateTime.Now - borrowDate).TotalDays > 14)
+                                        if ((DateTime.Now - borrowDate).TotalDays > 30)
                                         {
                                             status = "Overdue";
                                         }
@@ -416,7 +468,7 @@ namespace bookManagementSystem.members
 
                 if (rows.Count == 0)
                 {
-                    Console.WriteLine("No members found.");
+                    WriteCentered("No members found.");
                     Pause();
                     return;
                 }
@@ -441,19 +493,19 @@ namespace bookManagementSystem.members
 
                 Console.ForegroundColor = ConsoleColor.Cyan;
                 Console.WriteLine();
-                Console.WriteLine("MEMBER DIRECTORY");
+                WriteCentered("MEMBER DIRECTORY");
                 Console.ResetColor();
-                Console.WriteLine(border);
+                WriteCentered(border);
                 Console.ForegroundColor = ConsoleColor.Yellow;
-                Console.WriteLine("| " + string.Join(" | ", headers.Select((header, index) => header.PadRight(widths[index]))) + " |");
+                WriteCentered("| " + string.Join(" | ", headers.Select((header, index) => header.PadRight(widths[index]))) + " |");
                 Console.ResetColor();
-                Console.WriteLine(border);
+                WriteCentered(border);
 
                 foreach (string[] row in rows)
                 {
-                    Console.WriteLine("| " + string.Join(" | ", row.Select((cell, index) => cell.PadRight(widths[index]))) + " |");
+                    WriteCentered("| " + string.Join(" | ", row.Select((cell, index) => cell.PadRight(widths[index]))) + " |");
                 }
-                Console.WriteLine(border);
+                WriteCentered(border);
             }
             catch (SqlException ex)
             {
@@ -584,12 +636,13 @@ namespace bookManagementSystem.members
             while (true)
             {
                 string? input = ReadCenteredInput(prompt);
+                if (input == "0") return DateTime.MinValue;
                 if (DateTime.TryParse(input, out DateTime value))
                 {
                     return value;
                 }
 
-                WriteCentered("Invalid date format! Use yyyy-MM-dd.");
+                WriteCentered("Invalid date format! Use yyyy-MM-dd (or '0' to cancel).");
             }
         }
         private static int ReadCenteredInt(string prompt, string validationMessage)
@@ -597,6 +650,7 @@ namespace bookManagementSystem.members
             while (true)
             {
                 string? input = ReadCenteredInput(prompt);
+                if (input == "0") return 0;
                 if (int.TryParse(input, out int value))
                 {
                     return value;

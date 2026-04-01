@@ -11,7 +11,6 @@ class Program
         try
         {
             string connectionString = db.ConnectionString;
-
             memberService memberService = new memberService();
             BookService bookService = new BookService();
             viewBookingHistory viewBookingHistory = new viewBookingHistory();
@@ -19,8 +18,9 @@ class Program
             while (true)
             {
                 SafeClearConsole();
+                WriteCentered("\n\n\n\n\n\n\n\n\n");
                 Console.ForegroundColor = ConsoleColor.Cyan;
-              WriteCentered("===== Book Management System =====\n\n");
+              WriteCentered("========== Book Management System ==========\n\n");
                 Console.ResetColor();
 
               WriteCentered("1. Manage Members\n");
@@ -28,12 +28,16 @@ class Program
               WriteCentered("3. View Booking History\n");
               WriteCentered("0. Exit\n");
               WriteCentered("Enter your choice: ");
-              
+                Console.ForegroundColor = ConsoleColor.Cyan;
+                WriteCentered("\n");
+                WriteCentered("============================================\n\n");
+                
+                Console.ResetColor();
                 string? input = Console.ReadLine();
                 if (!int.TryParse(input, out int mainOption))
                 {
                     Console.ForegroundColor = ConsoleColor.Red;
-                  WriteCentered("Invalid input! Please enter a number.");
+                  WriteCentered("Invalid input! Please enter to choose again.");
                     Console.ResetColor();
                     Console.ReadKey();
                     continue;
@@ -57,7 +61,7 @@ class Program
                         break;
                     default:
                         Console.ForegroundColor = ConsoleColor.Red;
-                        Console.WriteLine("Invalid option. Try again!");
+                        WriteCentered("Invalid option. press enter and try again!");
                         Console.ResetColor();
                         Console.ReadKey();
                         break;
@@ -149,7 +153,6 @@ class Program
                 {
                     return value;
                 }
-
                 WriteCentered(validationMessage);
             }
         }
